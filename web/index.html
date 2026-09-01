@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassSync</title>
+<meta name="description" content="ClassSync reads your university email and puts real deadlines on your calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Keyboard users land here first; the panels are a long way down otherwise. -->
+<a class="skip-link" href="#main" data-i18n="skipToContent">Skip to main content</a>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <h1 class="brand-name">ClassSync</h1>
+    <p class="brand-tagline" data-i18n="tagline">Your inbox, on your calendar</p>
+  </div>
+
+  <div class="header-actions">
+    <output id="account" class="account" hidden></output>
+
+    <button id="syncBtn" class="btn btn-primary" type="button">
+      <span class="btn-label" data-i18n="syncNow">Sync now</span>
+    </button>
+
+    <button id="pollBtn" class="btn btn-ghost" type="button" aria-pressed="false">
+      <span data-i18n="autoOff">Auto-sync off</span>
+    </button>
+
+    <button id="connectBtn" class="btn btn-ghost" type="button" data-i18n="connectGoogle">
+      Connect Google
+    </button>
+
+    <!--
+      Language switch is a real toggle button, not a select, because it has
+      exactly two states and needs to be reachable in one keypress.
+    -->
+    <button id="langBtn" class="btn btn-ghost lang-toggle" type="button"
+            lang="ar" aria-label="التبديل إلى العربية">العربية</button>
+  </div>
+</header>
+
+<!-- Screen-reader announcements. Polite so it never interrupts mid-sentence. -->
+<div id="liveRegion" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div id="banner" class="banner" role="alert" hidden>
+  <span id="bannerText"></span>
+  <button id="bannerClose" class="banner-close" type="button" aria-label="Dismiss">&times;</button>
+</div>
+
+<main id="main" class="dashboard">
+
+  <!-- Panel 1: inbox -->
+  <section class="panel" aria-labelledby="inboxHeading">
+    <header class="panel-head">
+      <h2 id="inboxHeading" data-i18n="inbox">Inbox</h2>
+      <span class="count" id="inboxCount" aria-hidden="true">0</span>
+    </header>
+    <div class="panel-body" id="inboxList">
+      <p class="empty" data-i18n="inboxEmpty">Connect Google to see your email.</p>
+    </div>
+  </section>
+
+  <!--
+    Panel 2: the agent's reasoning. This is the point of the product: it shows
+    the agent choosing and calling tools, rather than asking you to trust that
+    it did.
+  -->
+  <section class="panel panel-activity" aria-labelledby="activityHeading">
+    <header class="panel-head">
+      <h2 id="activityHeading" data-i18n="agentActivity">Agent activity</h2>
+      <span class="pulse" id="activityPulse" hidden aria-hidden="true"></span>
+    </header>
+    <div class="panel-body" id="activityLog" aria-live="polite" aria-relevant="additions">
+      <p class="empty" data-i18n="activityEmpty">Run a sync to watch the agent work.</p>
+    </div>
+  </section>
+
+  <!-- Panel 3: decisions -->
+  <section class="panel" aria-labelledby="decisionsHeading">
+    <header class="panel-head">
+      <h2 id="decisionsHeading" data-i18n="decisions">Decisions</h2>
+    </header>
+    <div class="panel-body">
+      <h3 class="subhead">
+        <span data-i18n="autoAdded">Added automatically</span>
+        <span class="count" id="autoCount">0</span>
+      </h3>
+      <div id="autoList">
+        <p class="empty" data-i18n="noAuto">No deadlines added yet.</p>
+      </div>
+
+      <h3 class="subhead">
+        <span data-i18n="needsApproval">Needs your approval</span>
+        <span class="count" id="suggestedCount">0</span>
+      </h3>
+      <div id="suggestedList">
+        <p class="empty" data-i18n="noSuggested">Nothing waiting on you.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel 4: calendar -->
+  <section class="panel" aria-labelledby="calendarHeading">
+    <header class="panel-head">
+      <h2 id="calendarHeading" data-i18n="calendar">Calendar</h2>
+      <span class="count" id="calendarCount" aria-hidden="true">0</span>
+    </header>
+    <div class="panel-body" id="calendarList">
+      <p class="empty" data-i18n="calendarEmpty">Connect Google to see your calendar.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>
+    <span data-i18n="poweredBy">Amazon Bedrock AgentCore + Strands Agents</span>
+    <span aria-hidden="true"> &middot; </span>
+    <span id="regionLabel">us-west-2</span>
+    <span aria-hidden="true"> &middot; </span>
+    <span data-i18n="dataResidency">Your data stays in this region</span>
+  </p>
+</footer>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

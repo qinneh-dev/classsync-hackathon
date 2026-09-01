@@ -1,0 +1,118 @@
+{
+  "institution": "King Fahd University of Petroleum and Minerals",
+  "institution_ar": "جامعة الملك فهد للبترول والمعادن",
+  "term": "Fall 2026 / 1448H",
+  "term_ar": "الفصل الأول ١٤٤٨هـ",
+  "timezone": "Asia/Riyadh",
+  "_note": "Seed data for the lookup_academic_calendar tool. In the deployed architecture this is served from DynamoDB through an AgentCore Gateway Lambda; locally it is read from this file so the agent behaves identically offline.",
+  "key_dates": [
+    {
+      "name": "Semester begins",
+      "name_ar": "بداية الفصل الدراسي",
+      "category": "term",
+      "date": "2026-08-23",
+      "all_day": true,
+      "aliases": [
+        "semester start",
+        "first day of classes",
+        "term start"
+      ]
+    },
+    {
+      "name": "Add/drop deadline",
+      "name_ar": "آخر موعد للحذف والإضافة",
+      "category": "registration",
+      "date": "2026-09-10",
+      "time": "23:59",
+      "all_day": false,
+      "notes": "Last day to add or drop a course without academic penalty.",
+      "aliases": [
+        "add drop",
+        "adddrop",
+        "registration deadline",
+        "course change",
+        "الحذف والإضافة"
+      ]
+    },
+    {
+      "name": "Saudi National Day holiday",
+      "name_ar": "عطلة اليوم الوطني السعودي",
+      "category": "holiday",
+      "date": "2026-09-23",
+      "all_day": true,
+      "notes": "University closed. No classes or deadlines.",
+      "aliases": [
+        "national day",
+        "holiday",
+        "اليوم الوطني"
+      ]
+    },
+    {
+      "name": "Midterm examination period",
+      "name_ar": "فترة الاختبارات الفصلية",
+      "category": "exams",
+      "date": "2026-10-11",
+      "end_date": "2026-10-22",
+      "all_day": true,
+      "aliases": [
+        "midterm",
+        "midterms",
+        "midterm week",
+        "الاختبارات الفصلية"
+      ]
+    },
+    {
+      "name": "Course withdrawal deadline",
+      "name_ar": "آخر موعد للانسحاب من مقرر",
+      "category": "registration",
+      "date": "2026-11-05",
+      "time": "23:59",
+      "all_day": false,
+      "notes": "Last day to withdraw with a W grade.",
+      "aliases": [
+        "withdraw",
+        "withdrawal",
+        "drop with W",
+        "الانسحاب"
+      ]
+    },
+    {
+      "name": "Last day of classes",
+      "name_ar": "آخر يوم للمحاضرات",
+      "category": "term",
+      "date": "2026-12-10",
+      "all_day": true,
+      "aliases": [
+        "last class",
+        "end of classes"
+      ]
+    },
+    {
+      "name": "Final examination period",
+      "name_ar": "فترة الاختبارات النهائية",
+      "category": "exams",
+      "date": "2026-12-13",
+      "end_date": "2026-12-24",
+      "all_day": true,
+      "notes": "Finals week. No new coursework deadlines are scheduled during this period.",
+      "aliases": [
+        "finals",
+        "finals week",
+        "final exams",
+        "final exam",
+        "الاختبارات النهائية"
+      ]
+    },
+    {
+      "name": "Semester ends",
+      "name_ar": "نهاية الفصل الدراسي",
+      "category": "term",
+      "date": "2026-12-24",
+      "all_day": true,
+      "aliases": [
+        "term end",
+        "end of semester"
+      ]
+    }
+  ]
+}

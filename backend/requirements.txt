@@ -1,0 +1,32 @@
+# ClassSync backend dependencies
+#
+# NOTE: the package is `strands-agents`, not `strands-agents-sdk`. The previous
+# pin named a package that does not exist, so a fresh clone could not install.
+
+# Agent framework
+strands-agents>=1.53.0
+strands-agents-tools>=0.8.6
+
+# AWS: Bedrock model access and AgentCore Runtime invocation
+boto3>=1.40.0
+
+# AgentCore Runtime contract + deployment CLI
+bedrock-agentcore>=1.22.0
+bedrock-agentcore-starter-toolkit>=0.3.12
+
+# Web layer
+starlette>=0.37.0
+uvicorn[standard]>=0.30.0
+sse-starlette>=2.0.0
+python-multipart>=0.0.9
+
+# Google APIs
+google-auth>=2.29.0
+google-auth-oauthlib>=1.2.0
+google-api-python-client>=2.130.0
+requests>=2.32.0
+
+# Data + scheduling + storage
+pydantic>=2.7.0
+apscheduler>=3.10.0
+cryptography>=42.0.0

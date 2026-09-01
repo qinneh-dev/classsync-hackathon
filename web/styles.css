@@ -1,0 +1,1169 @@
+/* ==========================================================================
+   ClassSync — dark glassmorphism, bilingual, logical-properties-only.
+
+   Direction is never hardcoded. Every box-model and positioning declaration
+   uses the inline/block axes, so flipping `dir` on <html> mirrors the whole
+   interface with no companion rule sheet and no JS. The only direction-aware
+   value in this file is a gradient angle, which is remapped via a custom
+   property at the :root level rather than by duplicating selectors.
+
+   Contrast note: several brand colours are pleasant but too light-on-dark to
+   carry small text at 4.5:1. Where that happens, a separate *-text token holds
+   a lightened variant used for glyphs and copy, while the raw brand colour is
+   reserved for fills, borders and decoration. The ratios are recorded next to
+   each token so they can be re-checked when the palette moves.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg: #0A0E1A;
+  --surface: #111827;
+  --surface-raised: #1B2437;
+
+  /* Brand */
+  --primary: #6366F1;
+  --secondary: #8B5CF6;
+  --grad-angle: 135deg;
+  --gradient: linear-gradient(var(--grad-angle), var(--primary), var(--secondary));
+
+  /*
+    The brand gradient behind white text lands at ~4.3:1, just under AA. The
+    button fill therefore uses a darkened pair (6.2:1 and 5.7:1) while the
+    gradient token above stays true to brand for decorative use only.
+  */
+  --gradient-solid: linear-gradient(var(--grad-angle), #4F46E5, #7C3AED);
+
+  /* Text */
+  --text-primary: #F8FAFC;   /* ~19:1 on --bg */
+  --text-secondary: #CBD5E1; /* ~10:1 on glass */
+  --text-muted: #94A3B8;     /* ~5.9:1 on glass — smallest text still AA */
+  --text-tertiary: #64748B;  /* ~3.2:1 — decoration only, never body copy */
+
+  /* Accents safe for text on glass */
+  --accent-text: #C7D2FE;    /* ~6:1 on glass */
+  --secondary-text: #DDD6FE;
+  --danger: #FF3B30;         /* fills, borders, icons */
+  --danger-text: #FFB4AE;    /* ~5.2:1 on glass */
+
+  /* Lines */
+  --border: #334155;
+  --border-glass: rgba(255, 255, 255, 0.2);
+
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-blur: 25px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* Focus. Near-white keeps the ring above 3:1 against glass, against the
+     page background, and against the filled primary button. */
+  --focus-ring: #E0E7FF;
+
+  /* Rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --tap: 44px; /* WCAG 2.1 AA target minimum */
+
+  --font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --ease: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* RTL mirrors the gradient sweep so the light source stays on the reading
+   side. Gradient angles have no logical equivalent, so this is remapped once
+   here instead of being flipped per-component. */
+html[dir='rtl'] {
+  --grad-angle: 225deg;
+}
+
+/* ---------------------------------------------------------------- reset --- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  font-family: var(--font-latin);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background:
+    radial-gradient(1100px 600px at 15% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(900px 520px at 95% 0%, rgba(139, 92, 246, 0.14), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  /* Guard: email subjects are arbitrary user text and can contain very long
+     unbroken tokens. They are wrapped below, but this keeps a stray overflow
+     from ever producing a horizontal scrollbar. */
+  overflow-x: hidden;
+}
+
+/* Arabic ascenders and the tashkeel zone need more room than Latin. */
+html[lang='ar'] body {
+  font-family: var(--font-arabic);
+  line-height: 1.85;
+  letter-spacing: 0;
+}
+
+/* Keep each script in its own typeface even when mixed on the page: the brand
+   name is Latin, and the language toggle always shows the *other* language. */
+.brand-name,
+code,
+html[lang='ar'] [lang='en'] {
+  font-family: var(--font-latin);
+}
+
+html[lang='en'] [lang='ar'] {
+  font-family: var(--font-arabic);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* Long subjects, senders and URLs break instead of widening the grid. */
+h1, h2, h3, h4, p, li, code, output {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------- a11y ------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 100;
+  /* Off-screen on the block axis rather than the inline axis, so the same
+     value works in both directions. */
+  transform: translateY(-200%);
+  padding: var(--space-3) var(--space-4);
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--ease);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Mouse users keep clean chrome; keyboard users keep the ring. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* --------------------------------------------------------------- header --- */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: 0;
+  min-width: 0;
+}
+
+.brand-mark {
+  inline-size: 34px;
+  block-size: 34px;
+  grid-row: 1 / span 2;
+  border-radius: 11px;
+  background: var(--gradient);
+  box-shadow: 0 0 0 1px var(--border-glass), 0 6px 18px rgba(99, 102, 241, 0.4);
+}
+
+.brand-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-tagline {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.account {
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  max-inline-size: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+/* -------------------------------------------------------------- buttons --- */
+
+.btn {
+  /* 44x44 minimum, enforced on both axes rather than relying on padding. */
+  min-block-size: var(--tap);
+  min-inline-size: var(--tap);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease), transform var(--ease);
+}
+
+.btn:disabled,
+.btn[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.btn-primary {
+  background: var(--gradient-solid);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+/* Auto-sync running: state is carried by aria-pressed, so the styling hangs
+   off the same attribute the assistive technology reads. */
+.btn-ghost[aria-pressed='true'] {
+  background: rgba(99, 102, 241, 0.22);
+  border-color: var(--primary);
+  color: var(--accent-text);
+}
+
+.lang-toggle {
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------- banner --- */
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  background: rgba(255, 59, 48, 0.14);
+  border: 1px solid rgba(255, 59, 48, 0.55);
+  border-inline-start: 4px solid var(--danger);
+  border-radius: var(--radius-sm);
+  color: var(--danger-text);
+  font-size: 0.92rem;
+}
+
+.banner[hidden] {
+  display: none;
+}
+
+.banner > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner-close {
+  flex: none;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--danger-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.banner-close:hover {
+  background: rgba(255, 59, 48, 0.2);
+  border-color: var(--danger);
+}
+
+/* ------------------------------------------------------------ dashboard --- */
+
+.dashboard {
+  display: grid;
+  gap: var(--space-5);
+  /*
+    minmax(0, …) rather than 1fr: grid items default to min-content width,
+    which lets a long word push the track wider and create page-level
+    horizontal scroll. Zero is the floor that prevents it.
+  */
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.35fr)
+    minmax(0, 1.1fr)
+    minmax(0, 1fr);
+  align-items: start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-block-size: min(72vh, 760px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* The agent panel is the point of the product, so it is visually promoted with
+   a brand edge on the block-start face (direction-neutral). */
+.panel-activity {
+  border-block-start: 2px solid transparent;
+  background-image: var(--gradient), linear-gradient(var(--glass-bg), var(--glass-bg));
+  background-origin: border-box;
+  background-clip: border-box, padding-box;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--space-5);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.panel-head h2 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.panel-body {
+  padding-inline: var(--space-5);
+  padding-block: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--border) transparent;
+}
+
+.count {
+  min-inline-size: 2.2ch;
+  padding-inline: var(--space-2);
+  padding-block: 2px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  background: rgba(99, 102, 241, 0.22);
+  border-radius: var(--radius-pill);
+}
+
+.subhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+html[lang='ar'] .subhead {
+  /* Arabic has no case, so uppercasing is meaningless and letter-spacing
+     breaks the joins between letters. */
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}
+
+.subhead:first-child {
+  margin-block-start: 0;
+}
+
+.empty {
+  padding-block: var(--space-4);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: start;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spinner {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-block-start-color: var(--accent-text);
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pulse {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+  animation: pulse 1.6s ease-out infinite;
+}
+
+.pulse[hidden] {
+  display: none;
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+  }
+}
+
+/* ---------------------------------------------------------------- cards --- */
+
+.card {
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+}
+
+.card-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Decorative separators are the one safe home for the tertiary tone: they are
+   aria-hidden and carry no information. */
+.card-meta .sep {
+  color: var(--text-tertiary);
+}
+
+.card-body {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.card-reason {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid rgba(99, 102, 241, 0.5);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-style: normal;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.card-actions .btn {
+  flex: 1 1 auto;
+  font-size: 0.85rem;
+}
+
+.btn-danger {
+  background: rgba(255, 59, 48, 0.12);
+  border-color: rgba(255, 59, 48, 0.5);
+  color: var(--danger-text);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(255, 59, 48, 0.22);
+}
+
+.card.is-processed .card-title {
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------- chips ---- */
+
+/* Every chip pairs a glyph with a translated word, so status never rests on
+   colour alone. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  padding-block: 3px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.chip-icon {
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.chip-accent {
+  color: var(--accent-text);
+  background: rgba(99, 102, 241, 0.2);
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.chip-secondary {
+  color: var(--secondary-text);
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.chip-neutral {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border);
+}
+
+.chip-danger {
+  color: var(--danger-text);
+  background: rgba(255, 59, 48, 0.14);
+  border-color: rgba(255, 59, 48, 0.5);
+}
+
+.chip-hijri {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  font-weight: 500;
+}
+
+.conflict {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  font-size: 0.82rem;
+  color: var(--danger-text);
+  background: rgba(255, 59, 48, 0.1);
+  border-inline-start: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+}
+
+.confidence {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.confidence-bar {
+  flex: 1;
+  min-inline-size: 48px;
+  block-size: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.confidence-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--gradient);
+}
+
+.confidence-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------- agent activity --- */
+
+.activity-card {
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+}
+
+.activity-system {
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border-inline-start: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+}
+
+.activity-system.is-error {
+  color: var(--danger-text);
+  border-inline-start-color: var(--danger);
+  background: rgba(255, 59, 48, 0.1);
+}
+
+.activity-time {
+  margin-inline-start: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tool trail: a vertical rail on the reading edge with a node per step.
+   border-inline-start and inset-inline-start put the rail on the correct side
+   in both directions with no override. */
+.trace {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid rgba(99, 102, 241, 0.45);
+}
+
+.trace-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trace-step::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-4) - 5px);
+  inset-block-start: 6px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+.trace-what {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.trace-detail {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.trace-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.trace-meta code {
+  padding-inline: 5px;
+  padding-block: 1px;
+  font-size: 0.95em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  /* Tool identifiers are Latin ASCII and must read left-to-right even inside
+     an RTL paragraph. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.trace-empty {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------- footer --- */
+
+.app-footer {
+  margin-block-start: auto;
+  padding-inline: var(--space-5);
+  padding-block: var(--space-4);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#regionLabel {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------- breakpoints --- */
+
+/* Four columns are only honest above ~1440px; below that the activity trail
+   loses too much width to stay readable. */
+@media (max-width: 1440px) {
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel {
+    max-block-size: min(60vh, 620px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Activity leads and spans the full inline axis; calendar closes the grid
+     the same way, so no track is left half-empty. 1 / -1 is inline-relative
+     and mirrors with dir. */
+  .panel-activity {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+
+  .panel:nth-of-type(4) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: var(--space-4);
+    gap: var(--space-4);
+  }
+
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .panel,
+  .panel:nth-of-type(4) {
+    grid-column: 1 / -1;
+    max-block-size: none;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions {
+    justify-content: flex-start;
+  }
+
+  .panel-body {
+    /* Scrolling moves to the page at this width; nested scroll areas on touch
+       devices trap the gesture. */
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 375px) {
+  body {
+    padding: var(--space-3);
+    font-size: 14px;
+  }
+
+  .app-header,
+  .panel-head,
+  .panel-body,
+  .app-footer {
+    padding-inline: var(--space-3);
+  }
+
+  .header-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .header-actions .btn {
+    inline-size: 100%;
+  }
+
+  .account {
+    max-inline-size: none;
+  }
+
+  .card-actions {
+    flex-direction: column;
+  }
+
+  .card-actions .btn {
+    inline-size: 100%;
+  }
+}
+
+/* ------------------------------------------------------ reduced motion --- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The skip link still has to travel from hidden to visible, so it keeps a
+     discrete jump rather than an animated one. */
+  .skip-link {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+    border-block-start-color: var(--accent-text);
+  }
+
+  .pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+  }
+}
+
+/* Windows high contrast / forced colours: keep the focus ring and borders. */
+@media (forced-colors: active) {
+  .panel,
+  .card,
+  .activity-card,
+  .chip,
+  .btn {
+    border-color: CanvasText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* ==========================================================================
+   Calendar month grid
+   Google-Calendar-shaped: weekday header, six week rows, event chips in cells.
+   Direction-agnostic throughout, so it mirrors under dir="rtl" with no
+   overrides.
+   ========================================================================== */
+
+.cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm, 8px);
+  margin-block-end: 12px;
+}
+
+.cal-month {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  text-align: center;
+  flex: 1;
+}
+
+.cal-nav {
+  /* 44px minimum target, per the touch-target requirement. */
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--text-secondary, #cbd5e1);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border, #334155);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.cal-nav:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary, #f8fafc);
+}
+
+.cal-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cal-weekday {
+  padding-block: 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--text-tertiary, #64748b);
+}
+
+.cal-day {
+  position: relative;
+  min-block-size: 74px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Days spilling in from the neighbouring months stay visible but recede, so the
+   current month reads as a distinct block. */
+.cal-day.is-outside {
+  opacity: 0.35;
+}
+
+.cal-day.is-today {
+  border-color: var(--accent-primary, #6366f1);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.cal-daynum {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary, #cbd5e1);
+  text-align: end;
+  padding-inline-end: 2px;
+}
+
+.cal-day.is-today .cal-daynum {
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 999px;
+  min-inline-size: 20px;
+  align-self: flex-end;
+  text-align: center;
+}
+
+.cal-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  inline-size: 100%;
+  padding: 2px 5px;
+  font: inherit;
+  font-size: 0.66rem;
+  text-align: start;
+  color: #f8fafc;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.9));
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: filter 200ms ease;
+}
+
+.cal-chip:hover {
+  filter: brightness(1.15);
+}
+
+.cal-chip-time {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.cal-chip-title {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Coursework and optional events are distinguished by hue AND by the label the
+   chip already carries, never by colour alone. */
+.cal-chip-exam,
+.cal-chip-assignment,
+.cal-chip-homework,
+.cal-chip-project,
+.cal-chip-quiz,
+.cal-chip-paper,
+.cal-chip-lab {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(249, 115, 22, 0.9));
+}
+
+.cal-chip-talk,
+.cal-chip-fair,
+.cal-chip-workshop,
+.cal-chip-meeting,
+.cal-chip-social {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(99, 102, 241, 0.9));
+}
+
+.cal-more {
+  font-size: 0.62rem;
+  color: var(--text-tertiary, #64748b);
+  padding-inline-start: 4px;
+}
+
+.cal-chip:focus-visible,
+.cal-nav:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-chip,
+  .cal-nav {
+    transition: none;
+  }
+}
+
+/* Narrow viewports: the grid stays a grid, the cells just get shorter and the
+   chips drop their time prefix rather than wrapping into unreadable slivers. */
+@media (max-width: 1024px) {
+  .cal-day {
+    min-block-size: 60px;
+  }
+  .cal-chip-time {
+    display: none;
+  }
+}

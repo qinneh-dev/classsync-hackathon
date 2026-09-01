@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------------------
+# Secrets. Never commit.
+#
+# A previous PyInstaller build bundled a copy of client_secret.json into
+# build/dmg_staging/... and that copy reached git history, which is why this repo
+# was re-created from a clean root commit. Patterns below are deliberately broad:
+# match by filename anywhere in the tree, not by a single expected path.
+# ---------------------------------------------------------------------------
+client_secret*.json
+cognito_config.json
+.env
+.env.*
+!.env.example
+*.pem
+!**/cacert.pem
+.aws/
+**/credentials
+*.credentials
+agentcore/.env.local
+
+# OAuth tokens and local app state
+tokens.json
+state.json
+
+# ---------------------------------------------------------------------------
+# Build and dependency output
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+node_modules/
+agentcore/cdk/cdk.out/
+agentcore/cdk/*.js
+agentcore/cdk/*.d.ts
+!agentcore/cdk/jest.config.js
+
+# AgentCore CLI local state and its vendored dependency staging tree
+# (thousands of files, and it embeds AWS SDK fixtures containing example keys)
+agentcore/.cli/
+agentcore/.cache/
+
+# PyInstaller / packaging output. This is what leaked the secret last time.
+build/
+dist/
+*.dmg
+*.spec
+
+# ---------------------------------------------------------------------------
+# Editor and OS
+# ---------------------------------------------------------------------------
+.DS_Store
+*.swp
+.idea/

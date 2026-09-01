@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Comment": "Execution role policy for the ClassSync agent on AgentCore Runtime. Scoped to one model and one region: no bedrock:* and no Resource '*' on model invocation. Because us.anthropic.* is a cross-region inference profile, Bedrock may route the request to any US region in the profile, so the underlying foundation-model ARNs in those regions must be allowed alongside the profile ARN itself.",
+  "Statement": [
+    {
+      "Sid": "InvokeSonnet45ViaCrossRegionProfile",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream",
+        "bedrock:Converse",
+        "bedrock:ConverseStream"
+      ],
+      "Resource": [
+        "arn:aws:bedrock:us-west-2:*:inference-profile/us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "arn:aws:bedrock:us-west-2::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "arn:aws:bedrock:us-east-2::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
+      ]
+    },
+    {
+      "Sid": "ApplyGuardrail",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:ApplyGuardrail"
+      ],
+      "Resource": "arn:aws:bedrock:us-west-2:*:guardrail/*"
+    },
+    {
+      "Sid": "WriteObservabilityTelemetry",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams",
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords",
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
