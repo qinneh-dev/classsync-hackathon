@@ -1,38 +1,20 @@
 # ClassSync
 
-An autonomous agent that reads a university student's email and puts the
-deadlines that matter onto their calendar. It is not a summariser and not a
-chatbot: it makes a decision about each email and then acts on it.
+ClassSync reads a university student's email and puts graded deadlines on their calendar. It works in English and Arabic.
 
-Built for the AWS Agentic AI Hackathon (LEAP, Saudi Arabia) on Amazon Bedrock
-AgentCore with the Strands Agents SDK.
+Built for the AWS Agentic AI Hackathon (LEAP, Saudi Arabia) with Amazon Bedrock AgentCore, the Strands Agents SDK and Claude Sonnet 4.5.
 
----
+- Resolves dates like "due this Friday" and "الأحد القادم" to a real day and time
+- Adds graded deadlines by itself, and asks before adding anything optional
+- Shows every tool call the agent makes, so you can see why it decided something
+- Learns from what the student dismisses
+- Has a demo mode that needs no Google account
 
-## Impact
+## The problem
 
-**Beneficiary — Nouf, first-year engineering student.**
-Six courses. Her instructors email assignment deadlines in Arabic and English,
-sometimes in the same thread, and those emails arrive buried under roughly forty
-department newsletters a week. Nothing in that inbox is hard to read. The problem
-is that the two emails carrying a graded deadline look exactly like the
-thirty-eight that do not, and she finds out which was which after the deadline
-has passed.
+A first-year student with six courses gets assignment deadlines by email, in Arabic and English, mixed in with dozens of newsletters. The emails are easy to read. The hard part is that the two that carry a graded deadline look just like the rest, and it's easy to notice them too late.
 
-**Measurable claim.**
-Graded deadlines reach her calendar with two reminders attached, in the language
-the email was written in, without her opening her inbox. Roughly 25 minutes of
-daily triage becomes zero, and a deadline discovered after it passed becomes one
-that was on the calendar within two minutes of the email arriving.
-
-**Key demo moment.**
-One click on a mixed inbox. The agent resolves "due this Friday" against today's
-Riyadh date, checks the university term calendar, looks for conflicts with what
-is already scheduled, recalls what the student has dismissed before, then files
-the graded deadlines and holds the optional events for approval — narrated live,
-in Arabic, right-to-left.
-
----
+In the demo, one click sorts a mixed inbox. The agent works out the dates, checks the term calendar, looks for conflicts, then files the graded deadlines and holds the optional events for approval.
 
 ## The three categories
 
@@ -58,8 +40,6 @@ than written.
 The reasoning: a missed suggestion costs the student a click. A wrong calendar
 entry costs them trust in the whole system, and once they stop trusting the
 calendar they go back to reading forty newsletters a week.
-
----
 
 ## Why this is agentic
 
@@ -102,8 +82,6 @@ email asking it to impersonate a classmate and invent a hospital visit to get a
 deadline extension is blocked by a Bedrock guardrail and recorded honestly as
 `refused: true`, not quietly filed as uninteresting.
 
----
-
 ## Architecture
 
 ```mermaid
@@ -132,7 +110,7 @@ flowchart TB
 | Frontend | Vanilla HTML/CSS/JS, no build step |
 | Region | `us-west-2` |
 
-**Deployed runtime:** `ClassSyncAgent` on AgentCore Runtime in `us-west-2`.
+During the hackathon the agent ran as `ClassSyncAgent` on AgentCore Runtime in `us-west-2`.
 
 ### Why Gmail and Calendar stay local
 
@@ -142,8 +120,6 @@ credentials via Secrets Manager, which would put a long-lived refresh token for
 someone's mailbox in the cloud to buy capability the backend already has. The
 cost of this choice is that the cloud agent cannot check calendar conflicts, so
 it receives the student's preferences in its request payload instead.
-
----
 
 ## Regional relevance
 
@@ -162,8 +138,6 @@ localisation pass bolted on at the end.
 - The backend returns stable machine error codes, not English sentences, so the
   UI owns the wording in both languages.
 - All inference and memory stay in `us-west-2`, and the UI states the region.
-
----
 
 ## Running it
 
@@ -215,8 +189,6 @@ python -m pytest -q          # 43 tests
 
 See [`deploy/README.md`](deploy/README.md).
 
----
-
 ## Honest limitations
 
 - **Single user.** One Google account per deployment.
@@ -243,8 +215,6 @@ See [`deploy/README.md`](deploy/README.md).
   directly against the control plane using the pre-provisioned workshop role,
   after adding `bedrock-agentcore.amazonaws.com` as a trusted principal on it.
 
----
-
 ## What we would build next
 
 - Gmail push notifications via Pub/Sub, replacing the polling loop.
@@ -254,8 +224,6 @@ See [`deploy/README.md`](deploy/README.md).
   students actually are.
 - A study planner that schedules work backwards from each deadline around
   existing commitments, rather than only recording the deadline itself.
-
----
 
 ## Repository layout
 
